@@ -1,39 +1,92 @@
-# Authentication for Authgear Python Flask Web Application
+# Add Authentication to a Python Flask Web App with Authgear
 
-This sample repository demonstrates how to add authentication to a Python web app built with the [Flask](https://palletsprojects.com/p/flask/) using [Authgear](https://www.authgear.com/).
+This sample demonstrates how to add authentication to a Python web app built with [Flask](https://flask.palletsprojects.com/) using [Authgear](https://www.authgear.com/) as an OpenID Connect provider.
 
 ## What is Authgear?
 
-[Authgear](https://www.authgear.com/) acts as an IAM provider that is a **gatekeeper to the resources** you provide to customers as web and mobile applications, APIs, etc. The gatekeeper initiates authorization as outlined in [OAuth 2.0](https://www.notion.so/concepts/identity-fundamentals#oauth-2.0). The addition of the [OpenID Connect](https://www.notion.so/concepts/identity-fundamentals#open-id-connect) layer adds authentication to secure your users’ digital identities and your product.
+[Authgear](https://www.authgear.com/) is an Identity-as-a-Service (IDaaS) platform that acts as a **gatekeeper to the resources** you provide to customers through web apps, mobile apps, APIs, and more. It handles authorization via [OAuth 2.0](https://oauth.net/2/), and the [OpenID Connect](https://openid.net/developers/how-connect-works/) layer on top adds authentication to secure your users' digital identities.
 
-## How to run the project
+## What this example shows
+
+- Logging a user in through Authgear's hosted login page
+- Handling the OAuth 2.0 authorization-code callback
+- Reading the authenticated user's profile from the `/userinfo` endpoint
+- Logging a user out
 
 ## Prerequisites
 
 Before you get started, you will need the following:
 
 - A **free Authgear account**. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have one already.
-- Create [Authgear OIDC Client App](https://docs.authgear.com/how-to-guide/authenticate/oidc-provider#setting-up-authgear-in-the-portal) to use it as an OpenID Connect Provider.
-- Make sure that [Python](https://www.python.org/downloads/) 3.10 or above is installed on your machine.
-- Download and Install [Pip](https://pip.pypa.io/en/stable/installation/) to manage project packages.
+- An [Authgear OIDC Client application](https://docs.authgear.com/how-to-guide/authenticate/oidc-provider#setting-up-authgear-in-the-portal) to use as your OpenID Connect provider.
+- [Python](https://www.python.org/downloads/) 3.10 or above installed on your machine (this example is tested with Python 3.12).
+- [pip](https://pip.pypa.io/en/stable/installation/) to install the project's dependencies.
 
-Start by cloning the project into your local machine:
+## Getting started
+
+### 1. Clone the project
 
 ```bash
 git clone https://github.com/authgear/authgear-example-python-flask.git
-```
-
-Make the project directory your current working directory:
-
-```bash
 cd authgear-example-python-flask
 ```
 
-Rename `.env.example` to `.env` and fill it with the client ID, client secret and your Authgear OIDC client app domain. Generate a suitable string for `APP_SECRET_KEY` using openssl rand -hex 32 from your shell and also set it in the environment file.
+### 2. Configure your environment
 
-Also, add the callback URL to the settings section of your Authgear client app.
+Copy `.env.example` to `.env`:
 
-Register `http://localhost:3000/callback` as `Authorized Redirect URIs`.
+```bash
+cp .env.example .env
+```
 
-Run `pip install -r requirements.txt` to install the dependencies and run `python server.py`.
+Then fill in the values from your Authgear OIDC client app:
+
+| Variable | Description |
+| --- | --- |
+| `AUTHGEAR_CLIENT_ID` | The client ID of your Authgear application. |
+| `AUTHGEAR_CLIENT_SECRET` | The client secret of your Authgear application. |
+| `AUTHGEAR_DOMAIN` | Your Authgear app endpoint, e.g. `https://your-project.authgear.cloud`. |
+| `APP_SECRET_KEY` | A random string used to sign the Flask session. Generate one with `openssl rand -hex 32`. |
+
+In the Authgear Portal, add `http://localhost:3000/callback` to your client app's **Authorized Redirect URIs**.
+
+### 3. Install dependencies and run
+
+We recommend using a virtual environment:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate   # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python server.py
+```
+
 The app will be served at [http://localhost:3000/](http://localhost:3000/).
+
+## Running with Docker
+
+Alternatively, you can run the example in a container. With your `.env` file in place:
+
+```bash
+# macOS / Linux
+./exec.sh
+
+# Windows (PowerShell)
+./exec.ps1
+```
+
+This builds the image and runs it, mapping the app to [http://localhost:3000/](http://localhost:3000/).
+
+## How it works
+
+The app defines a handful of routes in `server.py`:
+
+| Route | Description |
+| --- | --- |
+| `/` | Home page. Shows the raw session token when signed in. |
+| `/login` | Redirects to Authgear's hosted login page. |
+| `/callback` | Handles the OAuth 2.0 redirect and stores the token in the session. |
+| `/user` | Fetches and displays the authenticated user's profile from the `/userinfo` endpoint. |
+| `/logout` | Clears the session and ends the Authgear session. |
+
+Authentication is handled by [Authlib](https://docs.authlib.org/), which discovers Authgear's endpoints automatically from the OpenID Connect configuration at `{AUTHGEAR_DOMAIN}/.well-known/openid-configuration`.
