@@ -49,7 +49,7 @@ Then fill in the values from your Authgear OIDC client app:
 | `AUTHGEAR_DOMAIN` | Your Authgear app endpoint, e.g. `https://your-project.authgear.cloud`. |
 | `APP_SECRET_KEY` | A random string used to sign the Flask session. Generate one with `openssl rand -hex 32`. |
 
-In the Authgear Portal, add `http://localhost:3000/callback` to your client app's **Authorized Redirect URIs**.
+In the Authgear Portal, add `http://localhost:3000/callback` to your client app's **Authorized Redirect URIs** and `http://localhost:3000/` to its **Post Logout Redirect URIs**.
 
 ### 3. Install dependencies and run
 
@@ -88,7 +88,7 @@ The app defines a handful of routes in `server.py`:
 | `/login` | Redirects to Authgear's hosted login page. |
 | `/callback` | Handles the OAuth 2.0 redirect and stores the tokens in the session. |
 | `/user` | Fetches and displays the authenticated user's profile from the `/userinfo` endpoint. |
-| `/logout` | Clears the session and ends the Authgear session. |
+| `/logout` | Clears the session, ends the Authgear session and returns to the home page. |
 
 Authentication is handled by [Authlib](https://docs.authlib.org/), which discovers Authgear's endpoints automatically from the OpenID Connect configuration at `{AUTHGEAR_DOMAIN}/.well-known/openid-configuration`.
 

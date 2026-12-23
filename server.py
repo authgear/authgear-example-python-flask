@@ -3,6 +3,7 @@
 
 import json
 from os import environ as env
+from urllib.parse import urlencode
 
 from authlib.integrations.flask_client import OAuth
 from cachelib.file import FileSystemCache
@@ -85,10 +86,14 @@ def login():
 
 @app.route("/logout")
 def logout():
+    id_token = session.get("token", {}).get("id_token")
     session.clear()
-    return redirect(env.get("AUTHGEAR_DOMAIN")
-        + "/oauth2/end_session"
-    )
+    # End the Authgear session too, then come back to the home page.
+    params = {"post_logout_redirect_uri": url_for("home", _external=True)}
+    if id_token:
+        params["id_token_hint"] = id_token
+    end_session = oauth.authgear.load_server_metadata()["end_session_endpoint"]
+    return redirect(f"{end_session}?{urlencode(params)}")
 
 
 if __name__ == "__main__":
