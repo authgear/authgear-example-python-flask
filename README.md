@@ -11,6 +11,7 @@ This sample demonstrates how to add authentication to a Python web app built wit
 - Logging a user in through Authgear's hosted login page
 - Handling the OAuth 2.0 authorization-code callback
 - Reading the authenticated user's profile from the `/userinfo` endpoint
+- Refreshing an expired access token and saving the new one in the session
 - Logging a user out
 
 ## Prerequisites

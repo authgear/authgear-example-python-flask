@@ -29,6 +29,10 @@ app.config.update(
 Session(app)
 
 
+def save_token(token, refresh_token=None, access_token=None):
+    session["token"] = token
+
+
 oauth = OAuth(app)
 
 oauth.register(
@@ -38,6 +42,10 @@ oauth.register(
         "grant_type": "authorization_code"
     },
     server_metadata_url=f'{env.get("AUTHGEAR_DOMAIN")}/.well-known/openid-configuration',
+    # Authlib reads the stored token, refreshes it when it is about to expire,
+    # and calls update_token so the refreshed token is saved.
+    fetch_token=lambda: session.get("token"),
+    update_token=save_token,
 )
 
 
@@ -52,7 +60,9 @@ def home():
 
 @app.route("/user")
 def user():
-    response = oauth.authgear.get(env.get("AUTHGEAR_DOMAIN") + "/oauth2/userinfo", token=session.get("token"))
+    if "token" not in session:
+        return redirect("/login")
+    response = oauth.authgear.get(env.get("AUTHGEAR_DOMAIN") + "/oauth2/userinfo")
     profile = response.json()
     return json.dumps(profile, indent=4)
 
@@ -60,7 +70,7 @@ def user():
 @app.route("/callback", methods=["GET", "POST"])
 def callback():
     token = oauth.authgear.authorize_access_token(client_id=env.get("AUTHGEAR_CLIENT_ID"), client_secret=env.get("AUTHGEAR_CLIENT_SECRET"))
-    session["token"] = token
+    save_token(token)
     # Claims from the ID token, which Authlib has already validated.
     session["user"] = token["userinfo"]
     return redirect("/")
