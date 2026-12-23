@@ -3,3 +3,4 @@
 .gitignore
 .git
 README.md
+flask_session/

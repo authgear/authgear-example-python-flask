@@ -83,10 +83,12 @@ The app defines a handful of routes in `server.py`:
 
 | Route | Description |
 | --- | --- |
-| `/` | Home page. Shows the raw session token when signed in. |
+| `/` | Home page. Shows the signed-in user's ID token claims. |
 | `/login` | Redirects to Authgear's hosted login page. |
-| `/callback` | Handles the OAuth 2.0 redirect and stores the token in the session. |
+| `/callback` | Handles the OAuth 2.0 redirect and stores the tokens in the session. |
 | `/user` | Fetches and displays the authenticated user's profile from the `/userinfo` endpoint. |
 | `/logout` | Clears the session and ends the Authgear session. |
 
 Authentication is handled by [Authlib](https://docs.authlib.org/), which discovers Authgear's endpoints automatically from the OpenID Connect configuration at `{AUTHGEAR_DOMAIN}/.well-known/openid-configuration`.
+
+The session is stored on the server with [Flask-Session](https://flask-session.readthedocs.io/) (in the `flask_session/` folder), so the browser's session cookie holds only a random ID, not the tokens. Flask's default session is a signed cookie that the browser can read. For several servers, switch Flask-Session to a shared store such as Redis.

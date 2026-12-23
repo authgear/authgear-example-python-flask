@@ -5,9 +5,10 @@ import json
 from os import environ as env
 
 from authlib.integrations.flask_client import OAuth
+from cachelib.file import FileSystemCache
 from dotenv import find_dotenv, load_dotenv
 from flask import Flask, redirect, render_template, session, url_for
-from datetime import datetime
+from flask_session import Session
 
 ENV_FILE = find_dotenv()
 if ENV_FILE:
@@ -16,6 +17,16 @@ if ENV_FILE:
 app = Flask(__name__)
 app.secret_key = env.get("APP_SECRET_KEY")
 app.config.from_object('config')
+
+# Keep the session, and the tokens in it, on the server. The browser only
+# gets a random session ID, so it cannot read the tokens.
+app.config.update(
+    SESSION_TYPE="cachelib",
+    SESSION_CACHELIB=FileSystemCache(cache_dir="flask_session", threshold=500),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
+Session(app)
 
 
 oauth = OAuth(app)
@@ -32,15 +43,16 @@ oauth.register(
 
 @app.route("/")
 def home():
+    user = session.get("user")
     return render_template(
         "home.html",
-        session=session.get("user"),
-        pretty=json.dumps(session.get("user"), indent=4),
+        user=user,
+        pretty=json.dumps(user, indent=4),
     )
 
 @app.route("/user")
 def user():
-    response = oauth.authgear.get(env.get("AUTHGEAR_DOMAIN") + "/oauth2/userinfo", token=session.get("user"))
+    response = oauth.authgear.get(env.get("AUTHGEAR_DOMAIN") + "/oauth2/userinfo", token=session.get("token"))
     profile = response.json()
     return json.dumps(profile, indent=4)
 
@@ -48,7 +60,9 @@ def user():
 @app.route("/callback", methods=["GET", "POST"])
 def callback():
     token = oauth.authgear.authorize_access_token(client_id=env.get("AUTHGEAR_CLIENT_ID"), client_secret=env.get("AUTHGEAR_CLIENT_SECRET"))
-    session["user"] = token
+    session["token"] = token
+    # Claims from the ID token, which Authlib has already validated.
+    session["user"] = token["userinfo"]
     return redirect("/")
 
 

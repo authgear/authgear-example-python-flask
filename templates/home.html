@@ -4,8 +4,8 @@
     <title>Authgear Flask Login Example</title>
   </head>
   <body>
-    {% if session %}
-    <h1>Welcome {{session.userinfo.name}}!</h1>
+    {% if user %}
+    <h1>Welcome {{ user.email or user.sub }}!</h1>
     <p><a href="/user" id="qsUserBtn">Get UserInfo</a></p>
     <p><a href="/logout" id="qsLogoutBtn">Logout</a></p>
     <div><pre>{{pretty}}</pre></div>
