@@ -19,7 +19,7 @@ Before you get started, you will need the following:
 
 - A **free Authgear account**. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have one already.
 - An [Authgear OIDC Client application](https://docs.authgear.com/how-to-guide/authenticate/oidc-provider#setting-up-authgear-in-the-portal) to use as your OpenID Connect provider.
-- [Python](https://www.python.org/downloads/) 3.10 or above installed on your machine (this example is tested with Python 3.12).
+- [Python](https://www.python.org/downloads/) 3.11 or above installed on your machine (this example is tested with Python 3.12).
 - [pip](https://pip.pypa.io/en/stable/installation/) to install the project's dependencies.
 
 ## Getting started
